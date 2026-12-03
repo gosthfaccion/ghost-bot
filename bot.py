@@ -289,6 +289,20 @@ RECORDATORIOS = [
     "👻 ¡No se te olviden tus misiones de hoy! Hazlas, toma captura y súbelas a #retos-diarios. Entre más misiones, más rápido subes de rango. 🎯",
 ]
 
+RANGOS_ROL = ["Leyenda", "General", "Captain", "Fighter Pilot", "Tank Operator", "Drone Pilot", "Officer", "Pilot", "Technician", "Engineer", "Soldier"]
+DIVISIONES_ROL = ["Terrestre", "Aéreo", "Naval", "Artillería", "Recon", "Ghost", "Ingeniero", "Logística"]
+
+def consultar_text(member):
+    roles = [r.name for r in member.roles]
+    rango = next((k for k in RANGOS_ROL if any(k.lower() in r.lower() for r in roles)), None)
+    division = next((k for k in DIVISIONES_ROL if any(k.lower() in r.lower() for r in roles)), None)
+    verificado = any("verif" in r.lower() for r in roles)
+    lineas = [f"**Rango de {member.display_name}**"]
+    lineas.append(f"🎖️ Rango: {rango}" if rango else "🎖️ Rango: sin rango asignado (entra como Recluta)")
+    lineas.append(f"🪖 División: {division}" if division else "🪖 División: sin división")
+    lineas.append("✅ Verificado" if verificado else "❌ Sin verificar")
+    return "\n".join(lineas)
+
 def rank_for_points(points: int):
     name = "Soldier"
     for r, p in RANKS:
@@ -860,6 +874,13 @@ async def top_precios(ctx):
 async def baratos(ctx):
     await ctx.send(baratos_text())
 
+@bot.command(name="consultar")
+async def consultar(ctx, member: discord.Member):
+    if not ctx.author.guild_permissions.manage_messages:
+        await ctx.send("Solo el staff puede consultar el rango de alguien.")
+        return
+    await ctx.send(consultar_text(member))
+
 @bot.command(name="quien-falta")
 async def quien_falta(ctx):
     if not ctx.author.guild_permissions.manage_messages:
@@ -1005,6 +1026,13 @@ async def slash_top_precios(interaction: discord.Interaction):
 @bot.tree.command(name="baratos", description="Los 5 ítems más baratos para empezar a tradear")
 async def slash_baratos(interaction: discord.Interaction):
     await interaction.response.send_message(baratos_text())
+
+@bot.tree.command(name="consultar", description="Muestra el rango, división y verificación de un miembro (solo staff)")
+async def slash_consultar(interaction: discord.Interaction, usuario: discord.Member):
+    if not interaction.user.guild_permissions.manage_messages:
+        await interaction.response.send_message("Solo el staff puede consultar el rango de alguien.", ephemeral=True)
+        return
+    await interaction.response.send_message(consultar_text(usuario))
 
 @bot.tree.command(name="quien-falta", description="Muestra quién no ha reportado sus misiones de hoy en #retos-diarios")
 async def slash_quien_falta(interaction: discord.Interaction):
