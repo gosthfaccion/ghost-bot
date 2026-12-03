@@ -329,6 +329,9 @@ def ayuda_text():
         "!medallas o /medallas - cómo ganar medallas\n"
         "!tradeo o /tradeo - cómo tradear ítems sin que te estafen\n"
         "!guia o /guia - guía para los nuevos de la facción\n"
+        "!trade <doy> vs <recibo> o /trade - te dice si un trade es bueno o no\n"
+        "!top-precios o /top-precios - los 5 ítems que más valen\n"
+        "!baratos o /baratos - los 5 ítems más baratos para empezar a tradear\n"
         "!recluta o /recluta - cómo invitar gente a la facción\n"
         "!canales o /canales - canales importantes del servidor\n"
         "!puntos o /puntos - cómo se ganan los puntos\n"
@@ -552,6 +555,62 @@ def guia_text():
         "¿Dudas? Abre un ticket en #tickets. ¡Bienvenido a la facción! 👻"
     )
 
+def buscar_precio(item: str):
+    """Devuelve (nombre, medallas, tipo) si el ítem se encuentra sin duda, si no None."""
+    key = item.lower().strip()
+    if key in PRICES:
+        p, tipo = PRICES[key]
+        return (key, p, tipo)
+    matches = [(n, v) for n, v in PRICES.items() if key in n]
+    if len(matches) == 1:
+        n, (p, tipo) = matches[0]
+        return (n, p, tipo)
+    # Si el nombre termina con lo que escribió (ej. "jungle" -> "camo jungle",
+    # no "camo jungle fang"), ese es el ítem que quiere.
+    ends = [(n, v) for n, v in matches if n.endswith(key)]
+    if len(ends) == 1:
+        n, (p, tipo) = ends[0]
+        return (n, p, tipo)
+    return None
+
+def trade_text(doy: str, recibo: str):
+    a = buscar_precio(doy)
+    b = buscar_precio(recibo)
+    if a is None:
+        return f"No encontré **{doy.strip()}** en los ítems tradeables. Escribe el nombre completo, por ejemplo `!trade jungle vs navy`."
+    if b is None:
+        return f"No encontré **{recibo.strip()}** en los ítems tradeables. Escribe el nombre completo, por ejemplo `!trade jungle vs navy`."
+    na, pa, ta = a
+    nb, pb, tb = b
+    diff = pb - pa
+    base = (
+        f"**Trade: {na.title()} ({ta}) por {nb.title()} ({tb})**\n"
+        f"Tú das: **{pa:,} medallas**\n"
+        f"Tú recibes: **{pb:,} medallas**\n"
+    )
+    if diff > 0:
+        return base + f"✅ **¡Buen trade! Ganas {diff:,} medallas.**"
+    elif diff == 0:
+        return base + "⚖️ **Trade justo, vale exactamente lo mismo.**"
+    else:
+        return base + f"❌ **¡Mal trade! Pierdes {-diff:,} medallas, no lo aceptes.**"
+
+def top_precios_text():
+    top = sorted(PRICES.items(), key=lambda kv: kv[1][0], reverse=True)[:5]
+    lines = ["**Los 5 ítems que más valen**"]
+    for n, (p, tipo) in top:
+        lines.append(f"• **{n.title()}** ({tipo}): {p:,} medallas")
+    lines.append("Verifica el valor el día del trade en https://wttd.trade")
+    return "\n".join(lines)
+
+def baratos_text():
+    low = sorted(PRICES.items(), key=lambda kv: kv[1][0])[:5]
+    lines = ["**Los 5 ítems más baratos para empezar a tradear**"]
+    for n, (p, tipo) in low:
+        lines.append(f"• **{n.title()}** ({tipo}): {p:,} medallas")
+    lines.append("Son baratos, pero sirven para empezar y juntar medallas poco a poco.")
+    return "\n".join(lines)
+
 def precio_text(item: str):
     key = item.lower().strip()
     if key in PRICES:
@@ -756,6 +815,26 @@ async def tradeo(ctx):
 async def guia(ctx):
     await ctx.send(guia_text())
 
+@bot.command(name="trade")
+async def trade(ctx, *, texto: str):
+    partes = None
+    for sep in (" vs ", " VS ", " Vs ", "|", ","):
+        if sep in texto:
+            partes = texto.split(sep, 1)
+            break
+    if not partes or len(partes) != 2 or not partes[0].strip() or not partes[1].strip():
+        await ctx.send("Úsalo así: `!trade <lo que das> vs <lo que recibes>` — por ejemplo `!trade jungle vs navy`.")
+        return
+    await ctx.send(trade_text(partes[0], partes[1]))
+
+@bot.command(name="top-precios")
+async def top_precios(ctx):
+    await ctx.send(top_precios_text())
+
+@bot.command(name="baratos")
+async def baratos(ctx):
+    await ctx.send(baratos_text())
+
 # ---- Comandos con / (diagonal) ----
 
 @bot.tree.command(name="ayuda", description="Lista de comandos de GHOST Bot")
@@ -865,6 +944,18 @@ async def slash_tradeo(interaction: discord.Interaction):
 @bot.tree.command(name="guia", description="Guía para los nuevos de la facción")
 async def slash_guia(interaction: discord.Interaction):
     await interaction.response.send_message(guia_text())
+
+@bot.tree.command(name="trade", description="Te dice si un trade es bueno o no")
+async def slash_trade(interaction: discord.Interaction, doy: str, recibo: str):
+    await interaction.response.send_message(trade_text(doy, recibo))
+
+@bot.tree.command(name="top-precios", description="Los 5 ítems que más valen")
+async def slash_top_precios(interaction: discord.Interaction):
+    await interaction.response.send_message(top_precios_text())
+
+@bot.tree.command(name="baratos", description="Los 5 ítems más baratos para empezar a tradear")
+async def slash_baratos(interaction: discord.Interaction):
+    await interaction.response.send_message(baratos_text())
 
 if __name__ == "__main__":
     if not TOKEN:
