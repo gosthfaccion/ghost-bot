@@ -494,8 +494,9 @@ def musica_text():
 def recordatorio_text():
     return (
         "**Recordatorio diario de misiones**\n"
-        "Todos los días a las 12:00 PM (hora de CDMX) GHOST Bot te manda un mensaje privado "
+        "Todos los días GHOST Bot te manda un mensaje privado cada 30 minutos, de 12:00 PM a 10:00 PM (hora de CDMX), "
         "recordándote hacer tus misiones diarias y reportarlas con captura en #retos-diarios.\n"
+        "En cuanto subas tu captura a #retos-diarios, el bot deja de mandarte mensajes ese día.\n"
         "Si no quieres recibirlo, cierra tus mensajes privados del servidor en tus ajustes de privacidad."
     )
 
@@ -658,17 +659,40 @@ if _proxy:
 
 bot = commands.Bot(command_prefix="!", intents=intents, proxy=_proxy, proxy_auth=_proxy_auth)
 
-@tasks.loop(time=datetime.time(hour=REMINDER_HOUR, minute=0, tzinfo=ZoneInfo("America/Mexico_City")))
+async def quienes_reportaron_hoy(guild):
+    canal = discord.utils.get(guild.text_channels, name="retos-diarios")
+    if canal is None:
+        return set()
+    ahora = datetime.datetime.now(ZoneInfo("America/Mexico_City"))
+    inicio_dia = ahora.replace(hour=0, minute=0, second=0, microsecond=0)
+    reportaron = set()
+    try:
+        async for mensaje in canal.history(limit=300, after=inicio_dia):
+            if not mensaje.author.bot:
+                reportaron.add(mensaje.author.id)
+    except Exception as e:
+        print(f"No pude revisar #retos-diarios: {e}")
+    return reportaron
+
+@tasks.loop(minutes=30)
 async def recordatorio_diario():
+    ahora = datetime.datetime.now(ZoneInfo("America/Mexico_City"))
+    if ahora.hour < 12 or ahora.hour >= 22:
+        return
     guild = bot.get_guild(GUILD_ID)
     if guild is None:
         print("Recordatorio: no encontré el servidor.")
         return
+    reportaron = await quienes_reportaron_hoy(guild)
     msg = random.choice(RECORDATORIOS)
     enviados = 0
     fallidos = 0
+    ya_hicieron = 0
     for member in guild.members:
         if member.bot:
+            continue
+        if member.id in reportaron:
+            ya_hicieron += 1
             continue
         try:
             await member.send(msg)
@@ -677,7 +701,7 @@ async def recordatorio_diario():
             fallidos += 1
         except Exception:
             fallidos += 1
-    print(f"Recordatorio diario enviado a {enviados} miembros, {fallidos} sin DM.")
+    print(f"Recordatorio insistente {ahora:%H:%M}: {enviados} enviados, {ya_hicieron} ya hicieron sus misiones, {fallidos} sin DM.")
 
 @recordatorio_diario.before_loop
 async def _esperar_bot():
@@ -693,7 +717,7 @@ async def on_ready():
         print(f"No se pudieron sincronizar los comandos /: {e}")
     if not recordatorio_diario.is_running():
         recordatorio_diario.start()
-        print("Recordatorio diario activado: 12:00 PM CDMX.")
+        print("Recordatorio insistente activado: cada 30 min de 12:00 PM a 10:00 PM CDMX.")
 
 @bot.event
 async def on_command_error(ctx, error):
@@ -836,6 +860,18 @@ async def top_precios(ctx):
 async def baratos(ctx):
     await ctx.send(baratos_text())
 
+@bot.command(name="quien-falta")
+async def quien_falta(ctx):
+    if not ctx.author.guild_permissions.manage_messages:
+        await ctx.send("Solo el staff puede ver quién falta.")
+        return
+    reportaron = await quienes_reportaron_hoy(ctx.guild)
+    faltan = [m.display_name for m in ctx.guild.members if not m.bot and m.id not in reportaron]
+    if not faltan:
+        await ctx.send("¡Todos ya hicieron sus misiones de hoy! 👻")
+    else:
+        await ctx.send("**Faltan por hacer sus misiones de hoy:**\n" + "\n".join(f"• {n}" for n in faltan))
+
 @bot.command(name="probar-recordatorio")
 async def probar_recordatorio(ctx, member: discord.Member = None):
     target = member or ctx.author
@@ -969,6 +1005,18 @@ async def slash_top_precios(interaction: discord.Interaction):
 @bot.tree.command(name="baratos", description="Los 5 ítems más baratos para empezar a tradear")
 async def slash_baratos(interaction: discord.Interaction):
     await interaction.response.send_message(baratos_text())
+
+@bot.tree.command(name="quien-falta", description="Muestra quién no ha reportado sus misiones de hoy en #retos-diarios")
+async def slash_quien_falta(interaction: discord.Interaction):
+    if not interaction.user.guild_permissions.manage_messages:
+        await interaction.response.send_message("Solo el staff puede ver quién falta.", ephemeral=True)
+        return
+    reportaron = await quienes_reportaron_hoy(interaction.guild)
+    faltan = [m.display_name for m in interaction.guild.members if not m.bot and m.id not in reportaron]
+    if not faltan:
+        await interaction.response.send_message("¡Todos ya hicieron sus misiones de hoy! 👻")
+    else:
+        await interaction.response.send_message("**Faltan por hacer sus misiones de hoy:**\n" + "\n".join(f"• {n}" for n in faltan))
 
 @bot.tree.command(name="probar-recordatorio", description="Manda el recordatorio de misiones a alguien como prueba")
 async def slash_probar_recordatorio(interaction: discord.Interaction, usuario: discord.Member = None):
