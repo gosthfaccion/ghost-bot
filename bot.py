@@ -332,7 +332,7 @@ def ayuda_text():
         "!recluta o /recluta - cómo invitar gente a la facción\n"
         "!canales o /canales - canales importantes del servidor\n"
         "!puntos o /puntos - cómo se ganan los puntos\n"
-        "!staff o /staff - quién es el staff"
+        "!recordatorio o /recordatorio - el recordatorio diario de misiones"
     )
 
 def rango_text(puntos: int):
@@ -574,12 +574,8 @@ def precio_text(item: str):
     )
 
 async def invitacion_text(channel):
-    try:
-        invite = await channel.create_invite(max_age=0, max_uses=0, unique=True)
-        url = invite.url
-    except Exception:
-        url = INVITE
-    return f"Únete a **GOSTH FACCIÓN** en War Tycoon:\n{url}"
+    # Siempre el enlace permanente de la facción, el mismo para todos.
+    return f"Únete a **GOSTH FACCIÓN** en War Tycoon:\n{INVITE}"
 
 intents = discord.Intents.default()
 intents.message_content = True
