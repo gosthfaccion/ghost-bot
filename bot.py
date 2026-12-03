@@ -292,15 +292,35 @@ RECORDATORIOS = [
 RANGOS_ROL = ["Leyenda", "General", "Captain", "Fighter Pilot", "Tank Operator", "Drone Pilot", "Officer", "Pilot", "Technician", "Engineer", "Soldier"]
 DIVISIONES_ROL = ["Terrestre", "Aéreo", "Naval", "Artillería", "Recon", "Ghost", "Ingeniero", "Logística"]
 
-def consultar_text(member):
+async def misiones_reportadas(guild, member_id):
+    canal = discord.utils.get(guild.text_channels, name="retos-diarios")
+    if canal is None:
+        return 0
+    total = 0
+    try:
+        async for mensaje in canal.history(limit=2000):
+            if mensaje.author.id == member_id and not mensaje.author.bot:
+                total += 1
+    except Exception as e:
+        print(f"No pude revisar #retos-diarios: {e}")
+    return total
+
+async def consultar_text(member, guild):
     roles = [r.name for r in member.roles]
-    rango = next((k for k in RANGOS_ROL if any(k.lower() in r.lower() for r in roles)), None)
+    rango_rol = next((k for k in RANGOS_ROL if any(k.lower() in r.lower() for r in roles)), None)
     division = next((k for k in DIVISIONES_ROL if any(k.lower() in r.lower() for r in roles)), None)
     verificado = any("verif" in r.lower() for r in roles)
+    misiones = await misiones_reportadas(guild, member.id)
+    puntos = points_for_missions(misiones)
+    rango_puntos, siguiente = rank_for_points(puntos)
     lineas = [f"**Rango de {member.display_name}**"]
-    lineas.append(f"🎖️ Rango: {rango}" if rango else "🎖️ Rango: sin rango asignado (entra como Recluta)")
+    lineas.append(f"🎖️ Rango por puntos: {rango_puntos} ({puntos} puntos, {misiones} misiones reportadas en #retos-diarios)")
+    if siguiente:
+        lineas.append(f"➡️ Siguiente rango: {siguiente}")
+    lineas.append(f"🏷️ Rol de rango: {rango_rol}" if rango_rol else "🏷️ Rol de rango: sin rol asignado")
     lineas.append(f"🪖 División: {division}" if division else "🪖 División: sin división")
     lineas.append("✅ Verificado" if verificado else "❌ Sin verificar")
+    lineas.append("El staff confirma los puntos con las capturas de #retos-diarios.")
     return "\n".join(lineas)
 
 def rank_for_points(points: int):
@@ -879,7 +899,7 @@ async def consultar(ctx, member: discord.Member):
     if not ctx.author.guild_permissions.manage_messages:
         await ctx.send("Solo el staff puede consultar el rango de alguien.")
         return
-    await ctx.send(consultar_text(member))
+    await ctx.send(await consultar_text(member, ctx.guild))
 
 @bot.command(name="quien-falta")
 async def quien_falta(ctx):
@@ -1032,7 +1052,7 @@ async def slash_consultar(interaction: discord.Interaction, usuario: discord.Mem
     if not interaction.user.guild_permissions.manage_messages:
         await interaction.response.send_message("Solo el staff puede consultar el rango de alguien.", ephemeral=True)
         return
-    await interaction.response.send_message(consultar_text(usuario))
+    await interaction.response.send_message(await consultar_text(usuario, interaction.guild))
 
 @bot.tree.command(name="quien-falta", description="Muestra quién no ha reportado sus misiones de hoy en #retos-diarios")
 async def slash_quien_falta(interaction: discord.Interaction):
