@@ -282,7 +282,7 @@ PRICES = {
     'camo wood': (1, 'Camuflaje'),}
 
 GUILD_ID = 1575384857238835301
-REMINDER_HOUR = 18  # 6:00 PM hora de CDMX
+REMINDER_HOUR = 12  # 12:00 PM hora de CDMX
 
 RECORDATORIOS = [
     "👻 ¡Hola! ¿Ya hiciste tus misiones diarias de War Tycoon? Hazlas y mándalas con captura a #retos-diarios para sumar puntos y subir de rango. ¡Cada misión cuenta! ⚔️",
@@ -494,7 +494,7 @@ def musica_text():
 def recordatorio_text():
     return (
         "**Recordatorio diario de misiones**\n"
-        "Todos los días a las 6:00 PM (hora de CDMX) GHOST Bot te manda un mensaje privado "
+        "Todos los días a las 12:00 PM (hora de CDMX) GHOST Bot te manda un mensaje privado "
         "recordándote hacer tus misiones diarias y reportarlas con captura en #retos-diarios.\n"
         "Si no quieres recibirlo, cierra tus mensajes privados del servidor en tus ajustes de privacidad."
     )
@@ -584,7 +584,7 @@ async def on_ready():
         print(f"No se pudieron sincronizar los comandos /: {e}")
     if not recordatorio_diario.is_running():
         recordatorio_diario.start()
-        print("Recordatorio diario activado: 6:00 PM CDMX.")
+        print("Recordatorio diario activado: 12:00 PM CDMX.")
 
 @bot.event
 async def on_command_error(ctx, error):
