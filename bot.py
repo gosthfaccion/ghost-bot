@@ -484,10 +484,11 @@ def top_text():
 
 def musica_text():
     return (
-        "**Música en el servidor**\n"
-        "GHOST Bot todavía no puede poner música en voz: no tiene reproductor.\n"
-        "Hydra tampoco ya no trae música. Para tener música hay que invitar un bot de música aparte.\n"
-        "Si quieres, dile a Josue que te ponga uno y lo configuramos."
+        "**Música en el servidor** 🎵\n"
+        "La música la pone Jockie Music (1), el bot de música de la facción.\n"
+        "Métete a un canal de voz y usa: m!play <canción> para poner música, "
+        "m!queue para ver la cola, m!skip para saltar y m!stop para pararlo.\n"
+        "Ejemplo: m!play Never Gonna Give You Up"
     )
 
 def recordatorio_text():
