@@ -9,7 +9,6 @@ Comandos (prefijo !):
   !misiones <n>     - puntos y rango según tus misiones (Escala B)
   !invitacion       - enlace permanente del servidor
   !precio <item>    - valor en medallas de un ítem (227 tradeables)
-  !valor <item>     - lo mismo que !precio
   !tabla            - tabla de rangos por misiones
   !divisiones       - las 8 divisiones de la facción
   !verificar        - cómo verificar tu Roblox
@@ -325,6 +324,11 @@ def ayuda_text():
         "!rol o /rol - cómo agarrar tus roles de división y armas\n"
         "!top o /top - tabla de líderes de la semana\n"
         "!musica o /musica - música en el servidor\n"
+        "!misiones-diarias o /misiones-diarias - cómo hacer y reportar tus misiones diarias\n"
+        "!armas o /armas - las armas más usadas y su daño\n"
+        "!medallas o /medallas - cómo ganar medallas\n"
+        "!tradeo o /tradeo - cómo tradear ítems sin que te estafen\n"
+        "!guia o /guia - guía para los nuevos de la facción\n"
         "!recluta o /recluta - cómo invitar gente a la facción\n"
         "!canales o /canales - canales importantes del servidor\n"
         "!puntos o /puntos - cómo se ganan los puntos\n"
@@ -411,14 +415,6 @@ def puntos_text():
         "Los puntos se acumulan y no se pierden. Con 69 puntos eres Leyenda (142 misiones)."
     )
 
-def staff_text():
-    return (
-        "**Staff de GOSTH FACCIÓN**\n"
-        "Los moderadores te ayudan con dudas, reportes y misiones.\n"
-        "Si necesitas al staff, abre un ticket en #tickets o escribe en #staff.\n"
-        "Para postularte a moderador, espera la próxima convocatoria en #postulaciones."
-    )
-
 def codigos_text():
     return (
         "**Códigos gratis de War Tycoon**\n"
@@ -497,6 +493,63 @@ def recordatorio_text():
         "Todos los días a las 12:00 PM (hora de CDMX) GHOST Bot te manda un mensaje privado "
         "recordándote hacer tus misiones diarias y reportarlas con captura en #retos-diarios.\n"
         "Si no quieres recibirlo, cierra tus mensajes privados del servidor en tus ajustes de privacidad."
+    )
+
+def misiones_diarias_text():
+    return (
+        "**Misiones diarias — GOSTH FACCIÓN**\n"
+        "1. Haz tus misiones diarias en War Tycoon.\n"
+        "2. Toma captura de cada misión completada.\n"
+        "3. Súbela a #retos-diarios y el staff te suma los puntos.\n"
+        "Cada 3 misiones = 1 punto, cada bloque de 10 misiones vale 5 puntos.\n"
+        "La tabla semanal se reinicia cada lunes: solo cuentan las misiones de esa semana.\n"
+        "Si no te acuerdas, el bot te lo recuerda todos los días a las 12:00 PM por mensaje privado."
+    )
+
+def armas_text():
+    return (
+        "**Armas más usadas en War Tycoon**\n"
+        "• M1 Garand: 414 de daño\n"
+        "• Desert Eagle: 416 de daño\n"
+        "• Saiga-12k: 344 de daño\n"
+        "• KRISS Vector: 332 de daño\n"
+        "• FN-F2000S: 327 de daño\n"
+        "• FAL Heavy: 325 de daño\n"
+        "• VSS Vintorez: 324 de daño\n"
+        "• Barrett M82: 130 de daño\n"
+        "Elige tu arma favorita reaccionando en #selección-de-roles."
+    )
+
+def medallas_text():
+    return (
+        "**Cómo ganar medallas en War Tycoon**\n"
+        "• Completa los retos diarios del juego\n"
+        "• Gira la ruleta diaria (Daily Spin)\n"
+        "• Vende skins en el Trading Hub (el puesto cobra 10% de comisión)\n"
+        "Las medallas sirven para tradear skins, camuflajes y limiteds.\n"
+        "Antes de cerrar un trade, verifica el valor con /precio."
+    )
+
+def tradeo_text():
+    return (
+        "**Cómo tradear sin que te estafen**\n"
+        "• Solo se pueden tradear skins, camuflajes y limiteds con valor en WTTD.\n"
+        "• Necesitas mínimo 1 rebirth y mínimo 1 skin en el trade.\n"
+        "• Los trades se hacen en el Trading Hub del juego.\n"
+        "• Verifica el valor de cada ítem con /precio antes de aceptar.\n"
+        "• No se tradean pases, armas o vehículos base, accesorios ni cuentas.\n"
+        "• Si alguien te quiere estafar, repórtalo en #tickets."
+    )
+
+def guia_text():
+    return (
+        "**Guía para nuevos — GOSTH FACCIÓN**\n"
+        "1. Verifica tu Roblox con /verify en #verifica-tu-roblox.\n"
+        "2. Elige tu división en #elige-tu-división.\n"
+        "3. Elige tu arma favorita en #selección-de-roles.\n"
+        "4. Haz tus misiones diarias y repórtalas con captura en #retos-diarios para subir de rango.\n"
+        "5. Consulta tu rango con /rango y los precios con /precio.\n"
+        "¿Dudas? Abre un ticket en #tickets. ¡Bienvenido a la facción! 👻"
     )
 
 def precio_text(item: str):
@@ -635,10 +688,6 @@ async def invitacion(ctx):
 async def precio(ctx, *, item: str):
     await ctx.send(precio_text(item))
 
-@bot.command(name="valor")
-async def valor(ctx, *, item: str):
-    await ctx.send(precio_text(item))
-
 @bot.command(name="tiktok")
 async def tiktok(ctx):
     await ctx.send(tiktok_text())
@@ -654,10 +703,6 @@ async def canales(ctx):
 @bot.command(name="puntos")
 async def puntos(ctx):
     await ctx.send(puntos_text())
-
-@bot.command(name="staff")
-async def staff(ctx):
-    await ctx.send(staff_text())
 
 @bot.command(name="codigos")
 async def codigos(ctx):
@@ -694,6 +739,26 @@ async def musica(ctx):
 @bot.command(name="recordatorio")
 async def recordatorio(ctx):
     await ctx.send(recordatorio_text())
+
+@bot.command(name="misiones-diarias")
+async def misiones_diarias(ctx):
+    await ctx.send(misiones_diarias_text())
+
+@bot.command(name="armas")
+async def armas(ctx):
+    await ctx.send(armas_text())
+
+@bot.command(name="medallas")
+async def medallas(ctx):
+    await ctx.send(medallas_text())
+
+@bot.command(name="tradeo")
+async def tradeo(ctx):
+    await ctx.send(tradeo_text())
+
+@bot.command(name="guia")
+async def guia(ctx):
+    await ctx.send(guia_text())
 
 # ---- Comandos con / (diagonal) ----
 
@@ -733,10 +798,6 @@ async def slash_invitacion(interaction: discord.Interaction):
 async def slash_precio(interaction: discord.Interaction, item: str):
     await interaction.response.send_message(precio_text(item))
 
-@bot.tree.command(name="valor", description="Valor en medallas de un ítem")
-async def slash_valor(interaction: discord.Interaction, item: str):
-    await interaction.response.send_message(precio_text(item))
-
 @bot.tree.command(name="tiktok", description="TikTok oficial de la facción")
 async def slash_tiktok(interaction: discord.Interaction):
     await interaction.response.send_message(tiktok_text())
@@ -752,10 +813,6 @@ async def slash_canales(interaction: discord.Interaction):
 @bot.tree.command(name="puntos", description="Cómo se ganan los puntos")
 async def slash_puntos(interaction: discord.Interaction):
     await interaction.response.send_message(puntos_text())
-
-@bot.tree.command(name="staff", description="Quién es el staff")
-async def slash_staff(interaction: discord.Interaction):
-    await interaction.response.send_message(staff_text())
 
 @bot.tree.command(name="codigos", description="Códigos gratis de camuflajes en War Tycoon")
 async def slash_codigos(interaction: discord.Interaction):
@@ -792,6 +849,26 @@ async def slash_musica(interaction: discord.Interaction):
 @bot.tree.command(name="recordatorio", description="El recordatorio diario de misiones")
 async def slash_recordatorio(interaction: discord.Interaction):
     await interaction.response.send_message(recordatorio_text())
+
+@bot.tree.command(name="misiones-diarias", description="Cómo hacer y reportar tus misiones diarias")
+async def slash_misiones_diarias(interaction: discord.Interaction):
+    await interaction.response.send_message(misiones_diarias_text())
+
+@bot.tree.command(name="armas", description="Las armas más usadas y su daño")
+async def slash_armas(interaction: discord.Interaction):
+    await interaction.response.send_message(armas_text())
+
+@bot.tree.command(name="medallas", description="Cómo ganar medallas")
+async def slash_medallas(interaction: discord.Interaction):
+    await interaction.response.send_message(medallas_text())
+
+@bot.tree.command(name="tradeo", description="Cómo tradear ítems sin que te estafen")
+async def slash_tradeo(interaction: discord.Interaction):
+    await interaction.response.send_message(tradeo_text())
+
+@bot.tree.command(name="guia", description="Guía para los nuevos de la facción")
+async def slash_guia(interaction: discord.Interaction):
+    await interaction.response.send_message(guia_text())
 
 if __name__ == "__main__":
     if not TOKEN:
