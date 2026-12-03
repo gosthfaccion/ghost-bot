@@ -15,7 +15,6 @@ Comandos (prefijo !):
   !verificar        - cómo verificar tu Roblox
   !rebirths         - cómo pedir ayuda para rebirths
   !tiktok           - TikTok oficial de la facción
-  !tienda           - servidor WAR TYCOON MARKET MX
   !recluta          - cómo reclutar / invitar gente
   !canales          - canales importantes del servidor
 
@@ -282,6 +281,15 @@ PRICES = {
     'camo verdant shard': (1, 'Camuflaje'),
     'camo wood': (1, 'Camuflaje'),}
 
+GUILD_ID = 1575384857238835301
+REMINDER_HOUR = 18  # 6:00 PM hora de CDMX
+
+RECORDATORIOS = [
+    "👻 ¡Hola! ¿Ya hiciste tus misiones diarias de War Tycoon? Hazlas y mándalas con captura a #retos-diarios para sumar puntos y subir de rango. ¡Cada misión cuenta! ⚔️",
+    "⚔️ ¡Buenas! Recuerda hacer tus misiones diarias y reportarlas en #retos-diarios con tu captura. Así sumas puntos para tu rango en GOSTH FACCIÓN. 👻",
+    "👻 ¡No se te olviden tus misiones de hoy! Hazlas, toma captura y súbelas a #retos-diarios. Entre más misiones, más rápido subes de rango. 🎯",
+]
+
 def rank_for_points(points: int):
     name = "Soldier"
     for r, p in RANKS:
@@ -309,7 +317,14 @@ def ayuda_text():
         "!rebirths o /rebirths - cómo pedir ayuda para rebirths\n"
         "!invitacion o /invitacion - enlace para invitar a la facción\n"
         "!tiktok o /tiktok - TikTok oficial de la facción\n"
-        "!tienda o /tienda - servidor WAR TYCOON MARKET MX\n"
+        "!codigos o /codigos - códigos gratis de camuflajes en War Tycoon\n"
+        "!rebirth o /rebirth - qué necesitas para hacer un rebirth\n"
+        "!economia o /economia - dinero GF de la facción\n"
+        "!niveles o /niveles - cómo subes de nivel en el servidor\n"
+        "!eventos o /eventos - sorteos y eventos de la facción\n"
+        "!rol o /rol - cómo agarrar tus roles de división y armas\n"
+        "!top o /top - tabla de líderes de la semana\n"
+        "!musica o /musica - música en el servidor\n"
         "!recluta o /recluta - cómo invitar gente a la facción\n"
         "!canales o /canales - canales importantes del servidor\n"
         "!puntos o /puntos - cómo se ganan los puntos\n"
@@ -369,12 +384,6 @@ def rebirths_text():
 def tiktok_text():
     return f"El TikTok oficial de la facción es **@gosth.faccion**:\n{TIKTOK}"
 
-def tienda_text():
-    return (
-        "Para comprar, vender o tradear ítems de War Tycoon está **WAR TYCOON MARKET MX**:\n"
-        f"{MARKET}\nSolo se tradean skins/camuflajes y limiteds con valor en WTTD, por medallas."
-    )
-
 def recluta_text():
     return (
         "**Recluta para GOSTH FACCIÓN**\n"
@@ -408,6 +417,86 @@ def staff_text():
         "Los moderadores te ayudan con dudas, reportes y misiones.\n"
         "Si necesitas al staff, abre un ticket en #tickets o escribe en #staff.\n"
         "Para postularte a moderador, espera la próxima convocatoria en #postulaciones."
+    )
+
+def codigos_text():
+    return (
+        "**Códigos gratis de War Tycoon**\n"
+        "Cámbialos en el juego para ganar camuflajes gratis:\n"
+        "• Magmaflow: `Wiki200K`\n"
+        "• Verdant: `Boom`\n"
+        "• Mystic: `Mega`\n"
+        "• Sapphire: `BlueTweet`\n"
+        "• Neon Nightfall: `ONEBILLION`\n"
+        "• SocksBlox: `Socks`\n"
+        "Si un código ya no sirve, es porque caducó en el juego."
+    )
+
+def rebirth_text():
+    return (
+        "**Rebirth en War Tycoon**\n"
+        "Para hacer un rebirth necesitas comprar TODOS los objetos base de tu base y pagar **$500,000** en dinero del juego.\n"
+        "El rebirth reinicia tu base y tu dinero, pero NO pierdes tus gamepasses ni tu progreso de War Operation.\n"
+        "Consejo: primero compra los extractores de petróleo (6 Large y luego 6 Mega) y no gastes en muros ni segundo piso antes de tiempo.\n"
+        "Si necesitas ayuda para subir, pide en #rebirths."
+    )
+
+def economia_text():
+    return (
+        "**Dinero GF de la facción**\n"
+        "La moneda de la facción es el **GF**.\n"
+        "• Al entrar te dan 100 GF\n"
+        "• Escribe `/work` para trabajar (1 hora de espera, te paga 20-250 GF)\n"
+        "• Escribiendo en el servidor también ganas 5-15 GF por mensaje\n"
+        "Tu saldo lo ves con `/balance`."
+    )
+
+def niveles_text():
+    return (
+        "**Niveles del servidor**\n"
+        "Subes de nivel escribiendo en el servidor: cada mensaje te da entre 15 y 40 XP.\n"
+        "Cuando subes de nivel, el bot lo avisa en #niveles.\n"
+        "No hay XP por estar en voz."
+    )
+
+def eventos_text():
+    return (
+        "**Sorteos y eventos**\n"
+        "Hay sorteo cada **5 niveles de la facción**, de pases o Robux.\n"
+        "Los sorteos se anuncian en #eventos-y-sorteos.\n"
+        "Si ganas un sorteo, abre un ticket en #tickets con el botón de sorteo para reclamar tu premio."
+    )
+
+def rol_text():
+    return (
+        "**Cómo agarrar tus roles**\n"
+        "• Tu división (Terrestre, Aéreo, Naval, Artillería, Recon, Ghost, Ingeniero, Logística): reacciona en #elige-tu-división.\n"
+        "• Tu arma favorita: reacciona en #selección-de-roles.\n"
+        "• Tu rango por puntos se te da con tus misiones: repórtalas en #retos-diarios y el staff te lo pone.\n"
+        "Los roles se quitan solos si quitas tu reacción."
+    )
+
+def top_text():
+    return (
+        "**Tabla de líderes de la semana**\n"
+        "La tabla semanal está en #tabla-semanal: se reinicia cada lunes y solo cuentan las misiones que reportes en #retos-diarios.\n"
+        "Los puntos de la semana NO borran tus puntos totales de rango."
+    )
+
+def musica_text():
+    return (
+        "**Música en el servidor**\n"
+        "GHOST Bot todavía no puede poner música en voz: no tiene reproductor.\n"
+        "Hydra tampoco ya no trae música. Para tener música hay que invitar un bot de música aparte.\n"
+        "Si quieres, dile a Josue que te ponga uno y lo configuramos."
+    )
+
+def recordatorio_text():
+    return (
+        "**Recordatorio diario de misiones**\n"
+        "Todos los días a las 6:00 PM (hora de CDMX) GHOST Bot te manda un mensaje privado "
+        "recordándote hacer tus misiones diarias y reportarlas con captura en #retos-diarios.\n"
+        "Si no quieres recibirlo, cierra tus mensajes privados del servidor en tus ajustes de privacidad."
     )
 
 def precio_text(item: str):
@@ -444,6 +533,10 @@ intents.message_content = True
 intents.members = True
 
 # La VM sale a internet por un proxy con autenticación; sin él Discord no conecta.
+import datetime
+import random
+from zoneinfo import ZoneInfo
+from discord.ext import tasks
 from urllib.parse import urlparse
 _proxy = os.getenv("HTTPS_PROXY") or os.getenv("https_proxy")
 _proxy_auth = None
@@ -456,6 +549,31 @@ if _proxy:
 
 bot = commands.Bot(command_prefix="!", intents=intents, proxy=_proxy, proxy_auth=_proxy_auth)
 
+@tasks.loop(time=datetime.time(hour=REMINDER_HOUR, minute=0, tzinfo=ZoneInfo("America/Mexico_City")))
+async def recordatorio_diario():
+    guild = bot.get_guild(GUILD_ID)
+    if guild is None:
+        print("Recordatorio: no encontré el servidor.")
+        return
+    msg = random.choice(RECORDATORIOS)
+    enviados = 0
+    fallidos = 0
+    for member in guild.members:
+        if member.bot:
+            continue
+        try:
+            await member.send(msg)
+            enviados += 1
+        except discord.Forbidden:
+            fallidos += 1
+        except Exception:
+            fallidos += 1
+    print(f"Recordatorio diario enviado a {enviados} miembros, {fallidos} sin DM.")
+
+@recordatorio_diario.before_loop
+async def _esperar_bot():
+    await bot.wait_until_ready()
+
 @bot.event
 async def on_ready():
     print(f"GHOST Bot prendido como {bot.user} en GOSTH FACCIÓN")
@@ -464,6 +582,9 @@ async def on_ready():
         print(f"Comandos / sincronizados: {len(synced)}")
     except Exception as e:
         print(f"No se pudieron sincronizar los comandos /: {e}")
+    if not recordatorio_diario.is_running():
+        recordatorio_diario.start()
+        print("Recordatorio diario activado: 6:00 PM CDMX.")
 
 @bot.event
 async def on_command_error(ctx, error):
@@ -522,10 +643,6 @@ async def valor(ctx, *, item: str):
 async def tiktok(ctx):
     await ctx.send(tiktok_text())
 
-@bot.command(name="tienda")
-async def tienda(ctx):
-    await ctx.send(tienda_text())
-
 @bot.command(name="recluta")
 async def recluta(ctx):
     await ctx.send(recluta_text())
@@ -541,6 +658,42 @@ async def puntos(ctx):
 @bot.command(name="staff")
 async def staff(ctx):
     await ctx.send(staff_text())
+
+@bot.command(name="codigos")
+async def codigos(ctx):
+    await ctx.send(codigos_text())
+
+@bot.command(name="rebirth")
+async def rebirth(ctx):
+    await ctx.send(rebirth_text())
+
+@bot.command(name="economia")
+async def economia(ctx):
+    await ctx.send(economia_text())
+
+@bot.command(name="niveles")
+async def niveles(ctx):
+    await ctx.send(niveles_text())
+
+@bot.command(name="eventos")
+async def eventos(ctx):
+    await ctx.send(eventos_text())
+
+@bot.command(name="rol")
+async def rol(ctx):
+    await ctx.send(rol_text())
+
+@bot.command(name="top")
+async def top(ctx):
+    await ctx.send(top_text())
+
+@bot.command(name="musica")
+async def musica(ctx):
+    await ctx.send(musica_text())
+
+@bot.command(name="recordatorio")
+async def recordatorio(ctx):
+    await ctx.send(recordatorio_text())
 
 # ---- Comandos con / (diagonal) ----
 
@@ -588,10 +741,6 @@ async def slash_valor(interaction: discord.Interaction, item: str):
 async def slash_tiktok(interaction: discord.Interaction):
     await interaction.response.send_message(tiktok_text())
 
-@bot.tree.command(name="tienda", description="Servidor WAR TYCOON MARKET MX")
-async def slash_tienda(interaction: discord.Interaction):
-    await interaction.response.send_message(tienda_text())
-
 @bot.tree.command(name="recluta", description="Cómo invitar gente a la facción")
 async def slash_recluta(interaction: discord.Interaction):
     await interaction.response.send_message(recluta_text())
@@ -607,6 +756,42 @@ async def slash_puntos(interaction: discord.Interaction):
 @bot.tree.command(name="staff", description="Quién es el staff")
 async def slash_staff(interaction: discord.Interaction):
     await interaction.response.send_message(staff_text())
+
+@bot.tree.command(name="codigos", description="Códigos gratis de camuflajes en War Tycoon")
+async def slash_codigos(interaction: discord.Interaction):
+    await interaction.response.send_message(codigos_text())
+
+@bot.tree.command(name="rebirth", description="Qué necesitas para hacer un rebirth")
+async def slash_rebirth(interaction: discord.Interaction):
+    await interaction.response.send_message(rebirth_text())
+
+@bot.tree.command(name="economia", description="Dinero GF de la facción")
+async def slash_economia(interaction: discord.Interaction):
+    await interaction.response.send_message(economia_text())
+
+@bot.tree.command(name="niveles", description="Cómo subes de nivel en el servidor")
+async def slash_niveles(interaction: discord.Interaction):
+    await interaction.response.send_message(niveles_text())
+
+@bot.tree.command(name="eventos", description="Sorteos y eventos de la facción")
+async def slash_eventos(interaction: discord.Interaction):
+    await interaction.response.send_message(eventos_text())
+
+@bot.tree.command(name="rol", description="Cómo agarrar tus roles de división y armas")
+async def slash_rol(interaction: discord.Interaction):
+    await interaction.response.send_message(rol_text())
+
+@bot.tree.command(name="top", description="Tabla de líderes de la semana")
+async def slash_top(interaction: discord.Interaction):
+    await interaction.response.send_message(top_text())
+
+@bot.tree.command(name="musica", description="Música en el servidor")
+async def slash_musica(interaction: discord.Interaction):
+    await interaction.response.send_message(musica_text())
+
+@bot.tree.command(name="recordatorio", description="El recordatorio diario de misiones")
+async def slash_recordatorio(interaction: discord.Interaction):
+    await interaction.response.send_message(recordatorio_text())
 
 if __name__ == "__main__":
     if not TOKEN:
