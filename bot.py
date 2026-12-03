@@ -835,6 +835,18 @@ async def top_precios(ctx):
 async def baratos(ctx):
     await ctx.send(baratos_text())
 
+@bot.command(name="probar-recordatorio")
+async def probar_recordatorio(ctx, member: discord.Member = None):
+    target = member or ctx.author
+    if target != ctx.author and not ctx.author.guild_permissions.manage_messages:
+        await ctx.send("Solo el staff puede mandar el recordatorio de prueba a otra persona.")
+        return
+    try:
+        await target.send(random.choice(RECORDATORIOS))
+        await ctx.send(f"Listo, le mandé el recordatorio de prueba a {target.display_name} por mensaje privado.")
+    except discord.Forbidden:
+        await ctx.send(f"No le pude mandar el mensaje a {target.display_name}, tiene los mensajes privados cerrados.")
+
 # ---- Comandos con / (diagonal) ----
 
 @bot.tree.command(name="ayuda", description="Lista de comandos de GHOST Bot")
@@ -956,6 +968,18 @@ async def slash_top_precios(interaction: discord.Interaction):
 @bot.tree.command(name="baratos", description="Los 5 ítems más baratos para empezar a tradear")
 async def slash_baratos(interaction: discord.Interaction):
     await interaction.response.send_message(baratos_text())
+
+@bot.tree.command(name="probar-recordatorio", description="Manda el recordatorio de misiones a alguien como prueba")
+async def slash_probar_recordatorio(interaction: discord.Interaction, usuario: discord.Member = None):
+    target = usuario or interaction.user
+    if target != interaction.user and not interaction.user.guild_permissions.manage_messages:
+        await interaction.response.send_message("Solo el staff puede mandar el recordatorio de prueba a otra persona.", ephemeral=True)
+        return
+    try:
+        await target.send(random.choice(RECORDATORIOS))
+        await interaction.response.send_message(f"Listo, le mandé el recordatorio de prueba a {target.display_name} por mensaje privado.")
+    except discord.Forbidden:
+        await interaction.response.send_message(f"No le pude mandar el mensaje a {target.display_name}, tiene los mensajes privados cerrados.")
 
 if __name__ == "__main__":
     if not TOKEN:
