@@ -762,7 +762,7 @@ async def voz_permanente():
         else:
             if vc is not None:
                 await vc.disconnect(force=True)
-            await canal.connect(self_deaf=True)
+            await canal.connect(self_mute=False, self_deaf=False)
             print("Voz: GHOST Bot conectado a 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
     except Exception as e:
         print(f"Voz: no pude conectar a Sala-GHOST: {e!r}")
