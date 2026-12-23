@@ -282,6 +282,7 @@ PRICES = {
 
 GUILD_ID = 1575384857238835301
 VOICE_CHANNEL_ID = 1585131011321368740  # 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧
+LOFI_STREAM = "https://ice1.somafm.com/groovesalad-128-mp3"
 REMINDER_HOUR = 12  # 12:00 PM hora de CDMX
 
 RECORDATORIOS = [
@@ -759,6 +760,15 @@ async def voz_permanente():
         elif vc.channel.id != VOICE_CHANNEL_ID:
             await vc.move_to(canal)
             print("Voz: GHOST Bot movido a 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
+        vc = guild.voice_client
+        if vc is not None and vc.is_connected() and not vc.is_playing():
+            fuente = discord.FFmpegPCMAudio(
+                LOFI_STREAM,
+                before_options="-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5",
+                options="-vn",
+            )
+            vc.play(fuente)
+            print("Voz: música lofi sonando en 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
     except Exception as e:
         print(f"Voz: no pude conectar a Sala-GHOST: {e}")
 
