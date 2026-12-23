@@ -778,10 +778,10 @@ async def voz_permanente():
                     except Exception:
                         continue
                 print(f"Voz: opus cargado = {discord.opus.is_loaded()}")
-            fuente = discord.FFmpegPCMAudio(
+            fuente = discord.FFmpegOpusAudio(
                 LOFI_STREAM,
                 before_options="-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5",
-                options="-vn",
+                options="-vn -b:a 96k",
             )
             vc.play(fuente, after=lambda err: print(f"Voz: música terminó: {err!r}"))
             print("Voz: música lofi sonando en 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
