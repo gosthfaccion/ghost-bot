@@ -743,7 +743,7 @@ async def recordatorio_diario():
 async def _esperar_bot():
     await bot.wait_until_ready()
 
-@tasks.loop(minutes=1)
+@tasks.loop(seconds=20)
 async def voz_permanente():
     guild = bot.get_guild(GUILD_ID)
     if guild is None:
@@ -754,7 +754,7 @@ async def voz_permanente():
         return
     vc = guild.voice_client
     try:
-        if vc is not None and vc.channel is not None and vc.channel.id == VOICE_CHANNEL_ID:
+        if vc is not None and vc.is_connected() and vc.channel is not None and vc.channel.id == VOICE_CHANNEL_ID:
             pass
         elif vc is not None and vc.is_connected():
             await vc.move_to(canal)
@@ -768,7 +768,7 @@ async def voz_permanente():
         print(f"Voz: no pude conectar a Sala-GHOST: {e!r}")
         return
     vc = guild.voice_client
-    if vc is not None and not vc.is_playing() and not vc.is_paused():
+    if vc is not None and vc.is_connected() and not vc.is_playing() and not vc.is_paused():
         try:
             if not discord.opus.is_loaded():
                 for ruta in ("libopus.so.0", "/usr/lib/x86_64-linux-gnu/libopus.so.0", "opus"):
