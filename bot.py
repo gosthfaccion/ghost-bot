@@ -754,18 +754,30 @@ async def voz_permanente():
         return
     vc = guild.voice_client
     try:
-        if vc is None or not vc.is_connected():
-            await canal.connect(self_deaf=True)
-            print("Voz: GHOST Bot conectado a 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
-        elif vc.channel.id != VOICE_CHANNEL_ID:
+        if vc is not None and vc.channel is not None and vc.channel.id == VOICE_CHANNEL_ID:
+            pass
+        elif vc is not None and vc.is_connected():
             await vc.move_to(canal)
             print("Voz: GHOST Bot movido a 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
+        else:
+            if vc is not None:
+                await vc.disconnect(force=True)
+            await canal.connect(self_deaf=True)
+            print("Voz: GHOST Bot conectado a 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
     except Exception as e:
         print(f"Voz: no pude conectar a Sala-GHOST: {e!r}")
         return
     vc = guild.voice_client
-    if vc is not None and vc.is_connected() and not vc.is_playing() and not vc.is_paused():
+    if vc is not None and not vc.is_playing() and not vc.is_paused():
         try:
+            if not discord.opus.is_loaded():
+                for ruta in ("libopus.so.0", "/usr/lib/x86_64-linux-gnu/libopus.so.0", "opus"):
+                    try:
+                        discord.opus.load_opus(ruta)
+                        break
+                    except Exception:
+                        continue
+                print(f"Voz: opus cargado = {discord.opus.is_loaded()}")
             fuente = discord.FFmpegPCMAudio(
                 LOFI_STREAM,
                 before_options="-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5",
