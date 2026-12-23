@@ -281,6 +281,7 @@ PRICES = {
     'camo wood': (1, 'Camuflaje'),}
 
 GUILD_ID = 1575384857238835301
+VOICE_CHANNEL_ID = 1585131011321368740  # 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧
 REMINDER_HOUR = 12  # 12:00 PM hora de CDMX
 
 RECORDATORIOS = [
@@ -741,6 +742,30 @@ async def recordatorio_diario():
 async def _esperar_bot():
     await bot.wait_until_ready()
 
+@tasks.loop(minutes=1)
+async def voz_permanente():
+    guild = bot.get_guild(GUILD_ID)
+    if guild is None:
+        return
+    canal = guild.get_channel(VOICE_CHANNEL_ID)
+    if canal is None:
+        print("Voz: no encontré 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
+        return
+    vc = guild.voice_client
+    try:
+        if vc is None or not vc.is_connected():
+            await canal.connect(self_deaf=True)
+            print("Voz: GHOST Bot conectado a 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
+        elif vc.channel.id != VOICE_CHANNEL_ID:
+            await vc.move_to(canal)
+            print("Voz: GHOST Bot movido a 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
+    except Exception as e:
+        print(f"Voz: no pude conectar a Sala-GHOST: {e}")
+
+@voz_permanente.before_loop
+async def _esperar_bot_voz():
+    await bot.wait_until_ready()
+
 @bot.event
 async def on_ready():
     print(f"GHOST Bot prendido como {bot.user} en GOSTH FACCIÓN")
@@ -752,6 +777,9 @@ async def on_ready():
     if not recordatorio_diario.is_running():
         recordatorio_diario.start()
         print("Recordatorio insistente activado: cada 30 min de 12:00 PM a 10:00 PM CDMX.")
+    if not voz_permanente.is_running():
+        voz_permanente.start()
+        print("Voz permanente activada: 🎧・𝗦𝗮𝗹𝗮-𝗚𝗛𝗢𝗦𝗧.")
 
 @bot.event
 async def on_command_error(ctx, error):
